@@ -12,6 +12,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasKey(u => u.Id);
         builder.Property(u => u.Id).HasDefaultValueSql("gen_random_uuid()");
         builder.Property(u => u.Name).HasMaxLength(100).IsRequired();
+        builder.Property(u => u.Title).HasMaxLength(100);
+        builder.Property(u => u.Company).HasMaxLength(100);
 
         // Case-insensitive uniqueness is enforced by the database, never by application code (§0.5).
         builder.Property(u => u.Email).HasColumnType("citext").IsRequired();

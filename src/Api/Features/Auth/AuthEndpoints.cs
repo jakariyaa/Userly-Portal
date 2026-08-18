@@ -34,6 +34,8 @@ public static class AuthEndpoints
         {
             Id = Guid.NewGuid(),
             Name = req.Name.Trim(),
+            Title = NullIfEmpty(req.Title),
+            Company = NullIfEmpty(req.Company),
             Email = req.Email.Trim(),
             Status = UserStatus.Unverified,
             CreatedAt = DateTimeOffset.UtcNow,
@@ -100,6 +102,7 @@ public static class AuthEndpoints
         if (verified == PasswordVerificationResult.SuccessRehashNeeded)
             user.PasswordHash = hasher.HashPassword(user, req.Password);
         await db.SaveChangesAsync(ct);
+        await ActivityRecorder.RecordHitAsync(db, user.Id, ct);
 
         return Results.Ok(new AuthResponse(jwt.CreateToken(user), UserDto.From(user)));
     }
@@ -135,6 +138,8 @@ public static class AuthEndpoints
 
         return Results.Ok(new { status = user.Status.ToString() });
     }
+
+    private static string? NullIfEmpty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
     private static string CreateRawToken() =>
         Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));

@@ -103,6 +103,11 @@ namespace Api.Data.Migrations
                         .HasColumnName("id")
                         .HasDefaultValueSql("gen_random_uuid()");
 
+                    b.Property<string>("Company")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("company");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -137,6 +142,11 @@ namespace Api.Data.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("status");
 
+                    b.Property<string>("Title")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("title");
+
                     b.HasKey("Id")
                         .HasName("pk_users");
 
@@ -145,6 +155,26 @@ namespace Api.Data.Migrations
                         .HasDatabaseName("ix_users_email");
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("Api.Domain.UserActivityDay", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Hits")
+                        .HasColumnType("integer")
+                        .HasColumnName("hits");
+
+                    b.HasKey("UserId", "Day")
+                        .HasName("pk_user_activity_days");
+
+                    b.ToTable("user_activity_days", (string)null);
                 });
 
             modelBuilder.Entity("Api.Domain.EmailVerificationToken", b =>
@@ -157,6 +187,16 @@ namespace Api.Data.Migrations
                         .HasConstraintName("fk_email_verification_tokens_users_user_id");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Api.Domain.UserActivityDay", b =>
+                {
+                    b.HasOne("Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_activity_days_users_user_id");
                 });
 #pragma warning restore 612, 618
         }

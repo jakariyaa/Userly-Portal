@@ -113,12 +113,22 @@ The API catches `PostgresException.SqlState == "23505"` and returns `409 "An acc
 | Alignment: text left, dates right, status & checkbox centered | `columns.tsx` `meta.align` + `UsersTable.tsx` |
 | Works at any width (horizontal scroll) | `UsersTable.tsx` (`overflow-x-auto`) |
 | ProblemDetails errors | `Program.cs` (`AddProblemDetails`), `Common/Errors` |
-| `getUniqIdValue()` | `Client/src/lib/utils.ts` |
+| `getUniqIdValue()` | `Client/src/lib/utils.ts` (used for checkbox ids and toast ids) |
+| App header with nav + logout, current user | `Client/src/components/app/AppShell.tsx` (`GET /users/me`) |
+| Activity sparklines with real data | `user_activity_days` table (one row per user per UTC day); `ActivityRecorder` bumps it from the status middleware (throttled) and on login; `GET /users` returns `activity[8]`; `components/app/Sparkline.tsx` |
+| "Last seen" relative time with exact-date tooltip | `columns.tsx` (`date-fns`), sorted by last activity (fallback last login) |
+| Name subtitle (title, company) | optional `title`/`company` columns + optional register fields |
+| Filter box | TanStack global filter over name/email (client-side) |
+| Remember me | token in `localStorage` instead of `sessionStorage` (`lib/auth.ts`) |
 | Deployed on Render | `Dockerfile`, `render.yaml`, health check `/health` |
 
 ## Verification runbook
 
 See [`VERIFICATION.md`](VERIFICATION.md) for the per-phase checks (curl, psql, browser) and the final acceptance checklist.
+
+## UI
+
+Blue theme, split-panel auth pages (the geometric panel is generated SVG — no image assets), app header with the logo, "Users" nav, current user and logout. The users table follows the reference: toolbar (Block · Unblock · Delete · Delete unverified · Filter), Name with subtitle, Email, Status, Last seen with an 8-day activity sparkline. Blocked rows are greyed with the name struck through. "Forgot password" was not implemented (no reset flow in the spec) so no dead link is shown.
 
 ## Known trade-offs
 

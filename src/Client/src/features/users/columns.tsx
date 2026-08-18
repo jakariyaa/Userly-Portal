@@ -1,35 +1,40 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { format, formatDistanceToNowStrict } from "date-fns";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Sparkline } from "@/components/app/Sparkline";
 import { cn } from "@/lib/utils";
-import type { UserDto, UserStatus } from "./usersApi";
+import type { UserDto } from "./usersApi";
 
-const formatDate = (iso: string | null) => (iso ? format(new Date(iso), "yyyy-MM-dd HH:mm") : "—");
+export const lastSeen = (u: UserDto) => u.lastActivityAt ?? u.lastLoginAt;
 
-const statusVariant: Record<UserStatus, "secondary" | "default" | "destructive"> = {
-  Unverified: "secondary",
-  Active: "default",
-  Blocked: "destructive",
+const relative = (iso: string | null) => {
+  if (!iso) return "never";
+  const d = new Date(iso);
+  const secs = (Date.now() - d.getTime()) / 1000;
+  if (secs < 60) return "less than a minute ago";
+  return formatDistanceToNowStrict(d, { addSuffix: true });
 };
 
-/** Clickable header for client-side sorting (§1.3). */
-function SortableHeader({ label, column, align = "left" }: { label: string; column: { getIsSorted: () => false | "asc" | "desc"; toggleSorting: (desc?: boolean) => void }; align?: "left" | "right" | "center" }) {
+function SortableHeader({
+  label,
+  column,
+}: {
+  label: string;
+  column: { getIsSorted: () => false | "asc" | "desc"; toggleSorting: (desc?: boolean) => void };
+}) {
   const sorted = column.getIsSorted();
-  const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown;
   return (
     <button
       type="button"
       onClick={() => column.toggleSorting(sorted === "asc")}
-      className={cn(
-        "inline-flex h-8 items-center gap-1 rounded px-1 text-sm font-medium hover:bg-accent",
-        align === "right" && "flex-row-reverse",
-      )}
+      className="inline-flex h-8 items-center gap-1 rounded px-1 -mx-1 font-semibold hover:bg-accent"
       aria-label={`Sort by ${label}`}
     >
       {label}
-      <Icon className={cn("size-3.5", !sorted && "text-muted-foreground")} />
+      {sorted === "asc" && <ArrowUp className="size-3.5 text-muted-foreground" />}
+      {sorted === "desc" && <ArrowDown className="size-3.5 text-muted-foreground" />}
     </button>
   );
 }
@@ -38,79 +43,75 @@ export const columns: ColumnDef<UserDto>[] = [
   {
     id: "select",
     header: ({ table }) => (
-      <div className="flex justify-center">
-        <Checkbox
-          checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
-          onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
-          aria-label="Select all"
-        />
-      </div>
+      <Checkbox
+        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
+        onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+        aria-label="Select all"
+      />
     ),
     cell: ({ row }) => (
-      <div className="flex justify-center">
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(v) => row.toggleSelected(!!v)}
-          aria-label="Select row"
-        />
-      </div>
+      <Checkbox checked={row.getIsSelected()} onCheckedChange={(v) => row.toggleSelected(!!v)} aria-label="Select row" />
     ),
     enableSorting: false,
-    enableHiding: false,
+    enableGlobalFilter: false,
     size: 40,
     meta: { align: "center" },
   },
   {
     accessorKey: "name",
     header: ({ column }) => <SortableHeader label="Name" column={column} />,
-    cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+    cell: ({ row }) => {
+      const u = row.original;
+      const blocked = u.status === "Blocked";
+      const subtitle = [u.title, u.company].filter(Boolean).join(", ") || "N/A";
+      return (
+        <div className="leading-tight">
+          <div className={cn("font-medium", blocked && "line-through")}>{u.name}</div>
+          <div className="text-xs text-muted-foreground">{subtitle}</div>
+        </div>
+      );
+    },
     meta: { align: "left" },
   },
   {
     accessorKey: "email",
     header: ({ column }) => <SortableHeader label="Email" column={column} />,
-    cell: ({ row }) => <span className="text-muted-foreground">{row.original.email}</span>,
+    cell: ({ row }) => row.original.email,
     meta: { align: "left" },
   },
   {
-    id: "lastLoginAt",
-    header: ({ column }) => <SortableHeader label="Last login" column={column} align="right" />,
-    cell: ({ row }) => formatDate(row.original.lastLoginAt),
-    sortingFn: "datetime",
-    sortUndefined: "last",
-    accessorFn: (r) => (r.lastLoginAt ? new Date(r.lastLoginAt) : undefined),
-    meta: { align: "right" },
-  },
-  {
-    id: "lastActivityAt",
-    header: ({ column }) => <SortableHeader label="Last activity" column={column} align="right" />,
-    cell: ({ row }) => formatDate(row.original.lastActivityAt),
-    sortingFn: "datetime",
-    sortUndefined: "last",
-    accessorFn: (r) => (r.lastActivityAt ? new Date(r.lastActivityAt) : undefined),
-    meta: { align: "right" },
-  },
-  {
-    id: "createdAt",
-    header: ({ column }) => <SortableHeader label="Registered" column={column} align="right" />,
-    cell: ({ row }) => formatDate(row.original.createdAt),
-    sortingFn: "datetime",
-    accessorFn: (r) => new Date(r.createdAt),
-    meta: { align: "right" },
-  },
-  {
     accessorKey: "status",
-    header: ({ column }) => (
-      <div className="flex justify-center">
-        <SortableHeader label="Status" column={column} />
-      </div>
-    ),
-    cell: ({ row }) => (
-      <div className="flex justify-center">
-        <Badge variant={statusVariant[row.original.status]}>{row.original.status}</Badge>
-      </div>
-    ),
-    meta: { align: "center" },
+    header: ({ column }) => <SortableHeader label="Status" column={column} />,
+    cell: ({ row }) => row.original.status,
+    enableGlobalFilter: false,
+    meta: { align: "left" },
+  },
+  {
+    id: "lastSeen",
+    accessorFn: (r) => {
+      const v = lastSeen(r);
+      return v ? new Date(v) : undefined;
+    },
+    sortingFn: "datetime",
+    sortUndefined: "last",
+    enableGlobalFilter: false,
+    header: ({ column }) => <SortableHeader label="Last seen" column={column} />,
+    cell: ({ row }) => {
+      const u = row.original;
+      const iso = lastSeen(u);
+      return (
+        <div className="leading-tight">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="cursor-default">{relative(iso)}</span>
+            </TooltipTrigger>
+            {iso && <TooltipContent>{format(new Date(iso), "MMMM d, yyyy HH:mm:ss")}</TooltipContent>}
+          </Tooltip>
+          <Sparkline data={u.activity} className="mt-1" muted={u.status === "Blocked"} />
+        </div>
+      );
+    },
+    meta: { align: "left" },
   },
 ];
 

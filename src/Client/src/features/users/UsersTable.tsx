@@ -7,17 +7,18 @@ const alignClass = { left: "text-left", right: "text-right tabular-nums", center
 
 export function UsersTable({ table, isLoading }: { table: TableInstance<UserDto>; isLoading: boolean }) {
   const columnCount = table.getAllColumns().length;
+  const rows = table.getRowModel().rows;
   return (
-    <div className="overflow-x-auto rounded-md border">
+    <div className="overflow-x-auto">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((hg) => (
-            <TableRow key={hg.id}>
+            <TableRow key={hg.id} className="hover:bg-transparent">
               {hg.headers.map((header) => (
                 <TableHead
                   key={header.id}
                   style={header.column.id === "select" ? { width: 40 } : undefined}
-                  className={cn(alignClass[header.column.columnDef.meta?.align ?? "left"])}
+                  className={cn("h-11", alignClass[header.column.columnDef.meta?.align ?? "left"])}
                 >
                   {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                 </TableHead>
@@ -32,25 +33,29 @@ export function UsersTable({ table, isLoading }: { table: TableInstance<UserDto>
                 Loading…
               </TableCell>
             </TableRow>
-          ) : table.getRowModel().rows.length === 0 ? (
+          ) : rows.length === 0 ? (
             <TableRow>
               <TableCell colSpan={columnCount} className="h-24 text-center text-muted-foreground">
-                No users.
+                No users match.
               </TableCell>
             </TableRow>
           ) : (
-            table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} data-state={row.getIsSelected() ? "selected" : undefined}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell
-                    key={cell.id}
-                    className={cn(alignClass[cell.column.columnDef.meta?.align ?? "left"])}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
+            rows.map((row) => {
+              const blocked = row.original.status === "Blocked";
+              return (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() ? "selected" : undefined}
+                  className={cn(blocked && "text-muted-foreground")}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id} className={cn("py-3", alignClass[cell.column.columnDef.meta?.align ?? "left"])}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              );
+            })
           )}
         </TableBody>
       </Table>

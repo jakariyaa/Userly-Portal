@@ -5,6 +5,6 @@ import type { LoginValues, RegisterValues } from "./schemas";
 export type AuthResponse = { token: string; user: UserDto };
 
 export const register = (values: RegisterValues) => post<AuthResponse>("/auth/register", values);
-export const login = (values: LoginValues) => post<AuthResponse>("/auth/login", values);
+export const login = ({ email, password }: LoginValues) => post<AuthResponse>("/auth/login", { email, password });
 export const verify = (token: string) =>
   api<{ status: UserDto["status"] }>(`/auth/verify?token=${encodeURIComponent(token)}`);

@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { AuthLayout } from "@/components/app/AuthLayout";
 import { ApiError } from "@/lib/api";
-import { AuthCard } from "./AuthCard";
 import { verify } from "./authApi";
 
 export function VerifyPage({ token }: { token: string }) {
@@ -36,10 +36,11 @@ export function VerifyPage({ token }: { token: string }) {
   }
 
   return (
-    <AuthCard title={title} description={body}>
+    <AuthLayout eyebrow="Email verification" title={title}>
+      <p className="text-sm text-muted-foreground mb-6">{body}</p>
       <Button asChild className="w-full">
         <Link to="/login">Go to login</Link>
       </Button>
-    </AuthCard>
+    </AuthLayout>
   );
 }

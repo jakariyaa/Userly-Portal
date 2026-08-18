@@ -13,6 +13,8 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
             .MaximumLength(254);
         // §1.2: any non-empty password is valid.
         RuleFor(x => x.Password).NotEmpty().WithMessage("Password is required.");
+        RuleFor(x => x.Title).MaximumLength(100).WithMessage("Title must be at most 100 characters.");
+        RuleFor(x => x.Company).MaximumLength(100).WithMessage("Company must be at most 100 characters.");
     }
 }
 

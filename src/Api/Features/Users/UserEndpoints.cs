@@ -24,11 +24,29 @@ public static class UserEndpoints
     {
         var users = await db.Users
             .AsNoTracking()
-            .OrderByDescending(u => u.LastLoginAt.HasValue)   // NULLS LAST
+            .OrderByDescending(u => u.LastActivityAt.HasValue)   // NULLS LAST
+            .ThenByDescending(u => u.LastActivityAt)
             .ThenByDescending(u => u.LastLoginAt)
             .ThenByDescending(u => u.CreatedAt)
             .ToListAsync(ct);
-        return Results.Ok(users.Select(UserDto.From));
+
+        // Sparkline data: hits per day for the last N days, oldest first.
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var since = today.AddDays(-(UserDto.ActivityDays - 1));
+        var activity = await db.UserActivityDays
+            .AsNoTracking()
+            .Where(a => a.Day >= since)
+            .ToListAsync(ct);
+        var byUser = activity.ToLookup(a => a.UserId);
+
+        var result = users.Select(u =>
+        {
+            var series = new int[UserDto.ActivityDays];
+            foreach (var a in byUser[u.Id])
+                series[a.Day.DayNumber - since.DayNumber] = a.Hits;
+            return UserDto.From(u, series);
+        });
+        return Results.Ok(result);
     }
 
     private static async Task<IResult> Me(ICurrentUser current, AppDbContext db, CancellationToken ct)

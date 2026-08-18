@@ -56,6 +56,7 @@ public class UserStatusMiddleware(RequestDelegate next, ILogger<UserStatusMiddle
                 await db.Users
                     .Where(u => u.Id == userId)
                     .ExecuteUpdateAsync(s => s.SetProperty(u => u.LastActivityAt, now), context.RequestAborted);
+                await ActivityRecorder.RecordHitAsync(db, userId, context.RequestAborted);
             }
 
             currentUser.Set(row.Id, row.Status);

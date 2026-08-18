@@ -11,7 +11,7 @@ docker build -t user-management .         # expect: image builds
 
 ## Phase 2 — Data layer
 ```bash
-cd src/Api && dotnet run                 # migrations apply on boot; watch for "Applying migration '20260820000000_InitialCreate'"
+cd src/Api && dotnet run                 # migrations apply on boot; watch for "Applying migration '20260820000000_InitialCreate' and '20260821000000_AddProfileAndActivity'"
 ```
 In `psql` / Neon SQL editor:
 ```sql
@@ -74,6 +74,12 @@ curl -sk -X POST $API/api/auth/register -H 'content-type: application/json' -d '
 - DevTools device toolbar at 360 px → table scrolls horizontally inside its border; no page-level overflow.
 
 (The SPA was additionally smoke-tested headlessly against a stub of the API contract: 40/40 checks pass, including indeterminate select-all, modal delete, self-block logout, 401 redirect, verify success/failure, and no CSS transitions.)
+
+## UI rewrite checks
+- Login/register: split layout on ≥1024 px, single column below; label-in-border inputs; eye toggles password; "Remember me" puts the token in `localStorage` (survives a new tab) — without it, a new tab asks you to sign in again.
+- Header: logo, "Users" nav, your name/email, logout icon (tooltip "Log out").
+- Table: Name + subtitle ("N/A" when no title/company), Email, Status, Last seen ("5 minutes ago", hover → exact date). Make a few requests as a user and reload: today's sparkline bar grows (`SELECT * FROM user_activity_days;`). The page refetches every 30 s.
+- Blocked rows: grey text, struck-through name, muted sparkline. Filter box narrows by name/email.
 
 ## Phase 8 — Deploy
 1. Push to GitHub. Render → New → Web Service → connect repo → Runtime: Docker (root `Dockerfile` is auto-detected; or use `render.yaml` as a Blueprint).
