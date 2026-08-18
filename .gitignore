@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+src/Api/wwwroot/*
+!src/Api/wwwroot/.gitkeep
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+src/Client/src/routeTree.gen.ts
+
+# Env / secrets
+.env
+.env.*
+!.env.development
+!.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

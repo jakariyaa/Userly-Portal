@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: user-management
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ConnectionStrings__Default
+        sync: false
+      - key: Jwt__Secret
+        generateValue: true
+      - key: Jwt__Issuer
+        value: UserManagement
+      - key: Jwt__Audience
+        value: UserManagement
+      - key: Brevo__ApiKey
+        sync: false
+      - key: Brevo__SenderEmail
+        sync: false
+      - key: Brevo__SenderName
+        value: User Management
+      - key: App__BaseUrl
+        sync: false
