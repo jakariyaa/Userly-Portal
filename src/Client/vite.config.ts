@@ -12,7 +12,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: {
-    alias: { "@": path.resolve(__dirname, "./src") },
+    alias: { "@": path.resolve(import.meta.dirname, "./src") },
   },
   server: {
     // Local dev: forward API calls to the ASP.NET Core API (see README for the port)

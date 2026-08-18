@@ -1,3 +1,47 @@
 @host = https://localhost:7001
+@email = alice@example.com
 
+### Health
 GET {{host}}/health
+
+### Register
+# @name register
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Alice", "email": "{{email}}", "password": "x" }
+
+### Duplicate register → 409 (case-insensitive)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Alice 2", "email": "ALICE@EXAMPLE.COM", "password": "x" }
+
+### Login
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "x" }
+
+### Me
+GET {{host}}/api/users/me
+Authorization: Bearer {{login.response.body.token}}
+
+### List
+GET {{host}}/api/users
+Authorization: Bearer {{login.response.body.token}}
+
+### Block self → selfAffected: true, next call 401
+POST {{host}}/api/users/block
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "ids": ["{{login.response.body.user.id}}"] }
+
+### Delete unverified
+POST {{host}}/api/users/delete-unverified
+Authorization: Bearer {{login.response.body.token}}
+
+### Verify (paste token from email)
+GET {{host}}/api/auth/verify?token=PASTE_RAW_TOKEN

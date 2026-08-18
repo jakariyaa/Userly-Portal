@@ -16,15 +16,8 @@
     </PackageReference>
     <PackageReference Include="EFCore.NamingConventions" Version="10.*" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.*" />
-    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.*" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.*" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.*" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.*" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- SPA bundle is copied here by the Dockerfile (and by `npm run build` → wwwroot locally if desired). -->
-    <Content Include="wwwroot\**" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
