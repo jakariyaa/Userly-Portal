@@ -9,6 +9,7 @@ public record UserDto(
     string? Company,
     string Email,
     string Status,
+    bool EmailVerified,
     DateTimeOffset CreatedAt,
     DateTimeOffset? LastLoginAt,
     DateTimeOffset? LastActivityAt,
@@ -18,6 +19,6 @@ public record UserDto(
     public const int ActivityDays = 8;
 
     public static UserDto From(User u, int[]? activity = null) =>
-        new(u.Id, u.Name, u.Title, u.Company, u.Email, u.Status.ToString(), u.CreatedAt, u.LastLoginAt, u.LastActivityAt,
+        new(u.Id, u.Name, u.Title, u.Company, u.Email, u.Status.ToString(), u.EmailVerified, u.CreatedAt, u.LastLoginAt, u.LastActivityAt,
             activity ?? new int[ActivityDays]);
 }

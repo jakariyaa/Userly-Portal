@@ -9,6 +9,7 @@ public class User
     public string Email { get; set; } = null!;
     public string PasswordHash { get; set; } = null!;
     public UserStatus Status { get; set; }
+    public bool EmailVerified { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? LastLoginAt { get; set; }
     public DateTimeOffset? LastActivityAt { get; set; }

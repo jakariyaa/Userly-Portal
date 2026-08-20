@@ -38,6 +38,7 @@ public static class AuthEndpoints
             Company = NullIfEmpty(req.Company),
             Email = req.Email.Trim(),
             Status = UserStatus.Unverified,
+            EmailVerified = false,
             CreatedAt = DateTimeOffset.UtcNow,
         };
         user.PasswordHash = hasher.HashPassword(user, req.Password);
@@ -130,6 +131,7 @@ public static class AuthEndpoints
         }
 
         var user = record.User;
+        user.EmailVerified = true;
         if (user.Status == UserStatus.Unverified)
             user.Status = UserStatus.Active;
 
