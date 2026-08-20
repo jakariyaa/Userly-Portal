@@ -23,15 +23,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-svh bg-background">
-      <header className="border-b bg-background">
-        <div className="container mx-auto px-4 md:px-6 h-14 flex items-center gap-6">
+      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+        <div className="container mx-auto flex h-14 items-center gap-6 px-4 md:px-6">
           <Link to="/" className="shrink-0">
             <Logo className="text-lg" />
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-md px-3 h-9 text-muted-foreground hover:bg-accent hover:text-accent-foreground [&.active]:bg-accent [&.active]:text-accent-foreground"
+              className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-muted-foreground hover:bg-accent hover:text-accent-foreground [&.active]:bg-accent [&.active]:text-accent-foreground"
               activeOptions={{ exact: true }}
             >
               <Users className="size-4" />
@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-3">
             {me && (
               <div className="hidden sm:flex items-center gap-2 text-sm">
-                <span className="size-8 rounded-full bg-primary/10 text-primary grid place-content-center text-xs font-semibold">
+                <span className="grid size-8 place-content-center rounded-full bg-muted text-xs font-semibold">
                   {initials}
                 </span>
                 <span className="leading-tight">
@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="container mx-auto p-4 md:p-6">{children}</main>
+      <main className="container mx-auto max-w-7xl p-4 md:p-6">{children}</main>
     </div>
   );
 }

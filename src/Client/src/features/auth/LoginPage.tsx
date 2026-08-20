@@ -7,9 +7,9 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthLayout } from "@/components/app/AuthLayout";
-import { FloatingInput } from "@/components/app/FloatingInput";
 import { setToken } from "@/lib/auth";
 import { getUniqIdValue } from "@/lib/utils";
 import { login } from "./authApi";
@@ -48,7 +48,32 @@ export function LoginPage() {
   return (
     <AuthLayout
       eyebrow="Start your journey"
-      title="Sign In to The App"
+      title="Sign in to Userly Portal"
+      aside={
+        <div className="relative flex w-full flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground xl:p-16">
+          <div className="absolute -right-24 -top-24 size-72 rounded-full border border-primary-foreground/15" />
+          <div className="absolute -bottom-32 -left-28 size-80 rounded-full border border-primary-foreground/10" />
+          <div className="relative">
+            <p className="max-w-sm text-4xl font-semibold leading-[1.05] tracking-tight">Your work, in one clear view.</p>
+            <p className="mt-5 max-w-sm text-sm leading-6 text-primary-foreground/65">
+              Keep your people, activity, and account details organized without adding noise to your day.
+            </p>
+          </div>
+          <div className="relative border-t border-primary-foreground/15 pt-5">
+            <div className="flex items-center justify-between text-xs text-primary-foreground/60">
+              <span>Workspace overview</span>
+            </div>
+            <div className="mt-6 flex items-end gap-2">
+              {[34, 48, 42, 62, 56, 76, 68, 88].map((height, index) => (
+                <span key={index} className="flex-1 rounded-t-sm bg-primary-foreground/70" style={{ height: `${height}px` }} />
+              ))}
+            </div>
+            <div className="mt-5 flex items-center gap-2 text-sm">
+              <span className="text-primary-foreground/80">Everything is up to date</span>
+            </div>
+          </div>
+        </div>
+      }
       footerLeft={
         <>
           Don't have an account?{" "}
@@ -59,7 +84,7 @@ export function LoginPage() {
       }
     >
       <form
-        className="grid gap-3"
+        className="grid gap-5"
         noValidate
         onSubmit={handleSubmit((v) => {
           setFormError(null);
@@ -67,37 +92,21 @@ export function LoginPage() {
         })}
       >
         <div>
-          <FloatingInput
-            label="E-mail"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            icon={<Mail />}
-            error={!!errors.email}
-            aria-invalid={!!errors.email}
-            {...register("email")}
-          />
+          <Label htmlFor="email">Email</Label>
+          <div className="relative mt-2">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input id="email" className="pl-9" type="email" autoComplete="email" placeholder="you@example.com" aria-invalid={!!errors.email} {...register("email")} />
+          </div>
           <FieldError message={errors.email?.message} />
         </div>
         <div>
-          <FloatingInput
-            label="Password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
-            error={!!errors.password}
-            aria-invalid={!!errors.password}
-            icon={
-              <button
-                type="button"
-                onClick={() => setShowPassword((s) => !s)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="hover:text-foreground"
-              >
-                {showPassword ? <EyeOff /> : <Eye />}
-              </button>
-            }
-            {...register("password")}
-          />
+          <Label htmlFor="password">Password</Label>
+          <div className="relative mt-2">
+            <Input id="password" className="pr-10" type={showPassword ? "text" : "password"} autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
+            <button type="button" onClick={() => setShowPassword((s) => !s)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
           <FieldError message={errors.password?.message} />
         </div>
 

@@ -9,6 +9,7 @@ export type UserDto = {
   company: string | null;
   email: string;
   status: UserStatus;
+  emailVerified: boolean;
   createdAt: string;
   lastLoginAt: string | null;
   lastActivityAt: string | null;

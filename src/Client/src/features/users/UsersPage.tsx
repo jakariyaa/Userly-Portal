@@ -52,12 +52,15 @@ export function UsersPage() {
 
   return (
     <AppShell>
-      <div className="flex items-baseline justify-between mb-4">
-        <h1 className="text-lg font-semibold">Users</h1>
+      <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+          <p className="text-sm text-muted-foreground">Manage access and monitor account activity.</p>
+        </div>
         <span className="text-sm text-muted-foreground">{users.length} total</span>
       </div>
 
-      <div className="rounded-lg border bg-card p-3 md:p-4">
+      <div className="rounded-lg border bg-card p-3 shadow-sm md:p-4">
         <UsersToolbar
           selectedIds={selectedIds}
           unverifiedCount={unverifiedCount}

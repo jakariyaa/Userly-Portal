@@ -128,7 +128,7 @@ See [`VERIFICATION.md`](VERIFICATION.md) for the per-phase checks (curl, psql, b
 
 ## UI
 
-Blue theme, split-panel auth pages (the geometric panel is generated SVG — no image assets), app header with the logo, "Users" nav, current user and logout. The users table follows the reference: toolbar (Block · Unblock · Delete · Delete unverified · Filter), Name with subtitle, Email, Status, Last seen with an 8-day activity sparkline. Blocked rows are greyed with the name struck through. "Forgot password" was not implemented (no reset flow in the spec) so no dead link is shown.
+Userly Portal uses a neutral, minimal shadcn-based interface with centered authentication cards and a clean responsive app header. The users table includes the toolbar (Block · Unblock · Delete · Delete unverified · Filter), Name with subtitle, Email, Status, Last seen with an 8-day activity sparkline. Blocked rows are greyed with the name struck through. "Forgot password" was not implemented (no reset flow in the spec) so no dead link is shown.
 
 ## Known trade-offs
 

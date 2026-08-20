@@ -9,7 +9,7 @@ export const Route = createRootRoute({
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Outlet />
-        <Toaster richColors position="top-right" />
+        <Toaster richColors position="bottom-right" />
       </TooltipProvider>
     </QueryClientProvider>
   ),

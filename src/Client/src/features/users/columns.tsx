@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { format, formatDistanceToNowStrict } from "date-fns";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, BadgeCheck } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sparkline } from "@/components/app/Sparkline";
@@ -66,7 +66,14 @@ export const columns: ColumnDef<UserDto>[] = [
       const subtitle = [u.title, u.company].filter(Boolean).join(", ") || "N/A";
       return (
         <div className="leading-tight">
-          <div className={cn("font-medium", blocked && "line-through")}>{u.name}</div>
+          <div className={cn("flex items-center gap-1 font-medium", blocked && "line-through")}>
+            <span>{u.name}</span>
+            {u.emailVerified && (
+              <span title="Verified user" aria-label="Verified user">
+                <BadgeCheck className="size-4 text-blue-600" aria-hidden="true" />
+              </span>
+            )}
+          </div>
           <div className="text-xs text-muted-foreground">{subtitle}</div>
         </div>
       );

@@ -1,38 +1,39 @@
 import type { ReactNode } from "react";
 import { Logo } from "./Logo";
-import { PolyPanel } from "./PolyPanel";
 
 export function AuthLayout({
   eyebrow,
   title,
   children,
+  aside,
   footerLeft,
   footerRight,
 }: {
   eyebrow: string;
   title: string;
   children: ReactNode;
+  aside?: ReactNode;
   footerLeft?: ReactNode;
   footerRight?: ReactNode;
 }) {
   return (
-    <div className="min-h-svh grid lg:grid-cols-2 bg-background">
-      <div className="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
-        <Logo className="text-2xl" />
-        <div className="flex-1 flex items-center">
-          <div className="w-full max-w-sm mx-auto">
-            <p className="text-xs text-muted-foreground">{eyebrow}</p>
-            <h1 className="text-xl font-semibold mb-6">{title}</h1>
-            {children}
+    <div className="min-h-svh bg-muted/30">
+      <div className="flex min-h-svh w-full">
+        <main className="flex w-full flex-col items-center px-4 py-8 sm:px-8 sm:py-12 lg:w-[55%] lg:justify-center lg:border-r lg:border-border/70">
+          <div className="w-full max-w-md">
+          <Logo className="text-xl" />
+            <div className="mt-12">
+              <p className="text-sm text-muted-foreground">{eyebrow}</p>
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
+            </div>
+            <div className="mt-8">{children}</div>
+            <div className="flex items-center justify-between pt-8 text-xs text-muted-foreground">
+              <span>{footerLeft}</span>
+              <span>{footerRight}</span>
+            </div>
           </div>
-        </div>
-        <div className="flex items-center justify-between text-xs text-muted-foreground pt-8">
-          <span>{footerLeft}</span>
-          <span>{footerRight}</span>
-        </div>
-      </div>
-      <div className="hidden lg:block relative overflow-hidden">
-        <PolyPanel className="absolute inset-0 h-full w-full" />
+        </main>
+        {aside && <aside className="hidden w-[45%] lg:flex">{aside}</aside>}
       </div>
     </div>
   );
