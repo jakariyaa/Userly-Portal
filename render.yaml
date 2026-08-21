@@ -22,3 +22,5 @@ services:
         value: User Management
       - key: App__BaseUrl
         sync: false
+      - key: DOTNET_USE_POLLING_FILE_WATCHER
+        value: "true"
