@@ -4,6 +4,7 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
+    plan: free
     envVars:
       - key: ConnectionStrings__Default
         sync: false

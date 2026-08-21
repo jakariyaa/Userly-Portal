@@ -1,10 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
+  useTable,
   type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table";
@@ -14,6 +11,7 @@ import { getUsers, usersKey } from "./usersApi";
 import { UsersTable } from "./UsersTable";
 import { UsersToolbar } from "./UsersToolbar";
 import { useUserMutations } from "./useUserMutations";
+import { usersTableFeatures } from "./tableConfig";
 
 export function UsersPage() {
   const { data, isLoading, isError, error } = useQuery({
@@ -28,7 +26,8 @@ export function UsersPage() {
   const [globalFilter, setGlobalFilter] = useState("");
   const users = useMemo(() => data ?? [], [data]);
 
-  const table = useReactTable({
+  const table = useTable({
+    features: usersTableFeatures,
     data: users,
     columns,
     state: { sorting, rowSelection, globalFilter },
@@ -38,9 +37,6 @@ export function UsersPage() {
     globalFilterFn: "includesString",
     enableRowSelection: true,
     getRowId: (r) => r.id,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   });
 
   const selectedIds = useMemo(() => Object.keys(rowSelection).filter((id) => rowSelection[id]), [rowSelection]);

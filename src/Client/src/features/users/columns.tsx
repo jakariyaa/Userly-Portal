@@ -1,11 +1,13 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { format, formatDistanceToNowStrict } from "date-fns";
-import { ArrowDown, ArrowUp, BadgeCheck } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sparkline } from "@/components/app/Sparkline";
 import { cn } from "@/lib/utils";
 import type { UserDto } from "./usersApi";
+import { SortableHeader } from "./SortableHeader";
+import { usersTableFeatures } from "./tableConfig";
 
 export const lastSeen = (u: UserDto) => u.lastActivityAt ?? u.lastLoginAt;
 
@@ -17,29 +19,7 @@ const relative = (iso: string | null) => {
   return formatDistanceToNowStrict(d, { addSuffix: true });
 };
 
-function SortableHeader({
-  label,
-  column,
-}: {
-  label: string;
-  column: { getIsSorted: () => false | "asc" | "desc"; toggleSorting: (desc?: boolean) => void };
-}) {
-  const sorted = column.getIsSorted();
-  return (
-    <button
-      type="button"
-      onClick={() => column.toggleSorting(sorted === "asc")}
-      className="inline-flex h-8 items-center gap-1 rounded px-1 -mx-1 font-semibold hover:bg-accent"
-      aria-label={`Sort by ${label}`}
-    >
-      {label}
-      {sorted === "asc" && <ArrowUp className="size-3.5 text-muted-foreground" />}
-      {sorted === "desc" && <ArrowDown className="size-3.5 text-muted-foreground" />}
-    </button>
-  );
-}
-
-export const columns: ColumnDef<UserDto>[] = [
+export const columns: ColumnDef<typeof usersTableFeatures, UserDto>[] = [
   {
     id: "select",
     header: ({ table }) => (
@@ -99,7 +79,7 @@ export const columns: ColumnDef<UserDto>[] = [
       const v = lastSeen(r);
       return v ? new Date(v) : undefined;
     },
-    sortingFn: "datetime",
+    sortFn: "datetime",
     sortUndefined: "last",
     enableGlobalFilter: false,
     header: ({ column }) => <SortableHeader label="Last seen" column={column} />,
@@ -121,10 +101,3 @@ export const columns: ColumnDef<UserDto>[] = [
     meta: { align: "left" },
   },
 ];
-
-declare module "@tanstack/react-table" {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  interface ColumnMeta<TData, TValue> {
-    align?: "left" | "right" | "center";
-  }
-}

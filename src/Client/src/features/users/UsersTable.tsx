@@ -1,11 +1,12 @@
-import { flexRender, type Table as TableInstance } from "@tanstack/react-table";
+import { flexRender, type ReactTable as TableInstance } from "@tanstack/react-table";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { UserDto } from "./usersApi";
+import { usersTableFeatures } from "./tableConfig";
 
 const alignClass = { left: "text-left", right: "text-right tabular-nums", center: "text-center" } as const;
 
-export function UsersTable({ table, isLoading }: { table: TableInstance<UserDto>; isLoading: boolean }) {
+export function UsersTable({ table, isLoading }: { table: TableInstance<typeof usersTableFeatures, UserDto>; isLoading: boolean }) {
   const columnCount = table.getAllColumns().length;
   const rows = table.getRowModel().rows;
   return (

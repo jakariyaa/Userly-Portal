@@ -19,7 +19,7 @@ export function AuthLayout({
   return (
     <div className="min-h-svh bg-muted/30">
       <div className="flex min-h-svh w-full">
-        <main className="flex w-full flex-col items-center px-4 py-8 sm:px-8 sm:py-12 lg:w-[55%] lg:justify-center lg:border-r lg:border-border/70">
+        <main className={`flex w-full flex-col items-center px-4 py-8 sm:px-8 sm:py-12 lg:justify-center ${aside ? "lg:w-[55%] lg:border-r lg:border-border/70" : "lg:w-full"}`}>
           <div className="w-full max-w-md">
           <Logo className="text-xl" />
             <div className="mt-12">
